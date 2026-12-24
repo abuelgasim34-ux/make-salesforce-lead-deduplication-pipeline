@@ -1,0 +1,3456 @@
+{
+    "name": "Salesforce Integration Webhooks",
+    "flow": [
+        {
+            "id": 2,
+            "module": "gateway:CustomWebHook",
+            "version": 1,
+            "parameters": {
+                "hook": 2600326,
+                "maxResults": 10
+            },
+            "mapper": {},
+            "metadata": {
+                "designer": {
+                    "x": 0,
+                    "y": 450,
+                    "name": "Inbound Lead Webhook"
+                },
+                "setupValidation": {
+                    "result": {
+                        "valid": true,
+                        "fields": []
+                    },
+                    "version": 1,
+                    "configuration": "e56ad8d14785931a"
+                },
+                "restore": {
+                    "parameters": {
+                        "hook": {
+                            "data": {
+                                "editable": "true"
+                            },
+                            "label": "Project 1 Lead Ingestion Trigger"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "hook",
+                        "type": "hook:gateway-webhook",
+                        "label": "Webhook",
+                        "required": true
+                    },
+                    {
+                        "name": "maxResults",
+                        "type": "number",
+                        "label": "Maximum number of results"
+                    }
+                ],
+                "interface": [
+                    {
+                        "name": "first_name",
+                        "type": "text"
+                    },
+                    {
+                        "name": "last_name",
+                        "type": "text"
+                    },
+                    {
+                        "name": "email",
+                        "type": "text"
+                    },
+                    {
+                        "name": "company",
+                        "type": "text"
+                    }
+                ],
+                "advanced": true
+            }
+        },
+        {
+            "id": 23,
+            "module": "util:SetVariables",
+            "version": 1,
+            "parameters": {},
+            "filter": null,
+            "mapper": {
+                "variables": [
+                    {
+                        "name": "clean_email",
+                        "value": "{{2.email}}"
+                    },
+                    {
+                        "name": "clean_company",
+                        "value": "{{2.company}}"
+                    },
+                    {
+                        "name": "clean_last_name",
+                        "value": "{{2.last_name}}"
+                    },
+                    {
+                        "name": "clean_first_name",
+                        "value": "{{2.first_name}}"
+                    }
+                ]
+            },
+            "metadata": {
+                "designer": {
+                    "x": 300,
+                    "y": 450,
+                    "name": "Normalize & Sanitize Payload"
+                },
+                "setupValidation": {
+                    "result": {
+                        "valid": true,
+                        "fields": []
+                    },
+                    "version": 1,
+                    "configuration": "c2fc0237288f6706"
+                },
+                "restore": {
+                    "expect": {
+                        "variables": {
+                            "items": [
+                                null,
+                                null,
+                                null,
+                                null
+                            ]
+                        }
+                    }
+                },
+                "expect": [
+                    {
+                        "name": "variables",
+                        "spec": {
+                            "name": "value",
+                            "spec": [
+                                {
+                                    "name": "name",
+                                    "type": "text",
+                                    "label": "Variable name",
+                                    "required": true
+                                },
+                                {
+                                    "name": "value",
+                                    "type": "any",
+                                    "label": "Variable value"
+                                }
+                            ],
+                            "type": "collection",
+                            "label": "Variable"
+                        },
+                        "type": "array",
+                        "label": "Variables",
+                        "validate": {
+                            "unique": {
+                                "by": "name"
+                            },
+                            "minItems": 1
+                        }
+                    }
+                ],
+                "interface": [
+                    {
+                        "name": "clean_email",
+                        "type": "any",
+                        "label": "clean_email"
+                    },
+                    {
+                        "name": "clean_company",
+                        "type": "any",
+                        "label": "clean_company"
+                    },
+                    {
+                        "name": "clean_last_name",
+                        "type": "any",
+                        "label": "clean_last_name"
+                    },
+                    {
+                        "name": "clean_first_name",
+                        "type": "any",
+                        "label": "clean_first_name"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 13,
+            "module": "salesforce:listRecordsInAnObjectV4",
+            "version": 4,
+            "parameters": {
+                "__IMTCONN__": 12994292
+            },
+            "mapper": {
+                "limit": "1",
+                "query": "SELECT Id, FirstName, LastName, Email, Company FROM Lead WHERE Email = '{{replace(23.clean_email; \"'\"; \"\\'\")}}'\n",
+                "searchType": "soql",
+                "disableLimit": false,
+                "disableOffset": false,
+                "includeDeleted": false
+            },
+            "metadata": {
+                "designer": {
+                    "x": 620,
+                    "y": 450,
+                    "name": "Deduplicate Check (SOQL)"
+                },
+                "setupValidation": {
+                    "result": {
+                        "valid": true,
+                        "fields": []
+                    },
+                    "version": 1,
+                    "configuration": "5c5d2c0febda88bf"
+                },
+                "restore": {
+                    "expect": {
+                        "searchType": {
+                            "label": "Using SOQL (Salesforce Object Query Language)"
+                        },
+                        "disableLimit": {
+                            "mode": "chose"
+                        },
+                        "disableOffset": {
+                            "mode": "chose"
+                        },
+                        "includeDeleted": {
+                            "mode": "chose"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "salesforce"
+                            },
+                            "label": "Salesforce Developer Editionrevops-lead-router-dev-ed.develop.my.salesforce.com - Abuelgasim adam"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:salesforce,salesforce2",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "searchType",
+                        "type": "select",
+                        "label": "Search by",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "simple",
+                                "soql"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "includeDeleted",
+                        "type": "boolean",
+                        "label": "Include deleted records",
+                        "required": true
+                    },
+                    {
+                        "name": "limit",
+                        "type": "uinteger",
+                        "label": "Limit"
+                    },
+                    {
+                        "name": "query",
+                        "type": "text",
+                        "label": "SOQL query",
+                        "required": true
+                    },
+                    {
+                        "name": "disableLimit",
+                        "type": "boolean",
+                        "label": "Disable limit on query",
+                        "required": true
+                    },
+                    {
+                        "name": "disableOffset",
+                        "type": "boolean",
+                        "label": "Disable offset on query",
+                        "required": true
+                    }
+                ],
+                "interface": [
+                    {
+                        "name": "__IMTLENGTH__",
+                        "type": "uinteger",
+                        "label": "Total number of bundles"
+                    },
+                    {
+                        "name": "__IMTINDEX__",
+                        "type": "uinteger",
+                        "label": "Bundle order position"
+                    },
+                    {
+                        "name": "Id",
+                        "type": "text",
+                        "label": "Lead ID"
+                    },
+                    {
+                        "name": "IsDeleted",
+                        "type": "boolean",
+                        "label": "Deleted"
+                    },
+                    {
+                        "name": "MasterRecordId",
+                        "type": "text",
+                        "label": "Master Record ID"
+                    },
+                    {
+                        "name": "LastName",
+                        "type": "text",
+                        "label": "Last Name"
+                    },
+                    {
+                        "name": "FirstName",
+                        "type": "text",
+                        "label": "First Name"
+                    },
+                    {
+                        "name": "Salutation",
+                        "type": "text",
+                        "label": "Salutation"
+                    },
+                    {
+                        "name": "Name",
+                        "type": "text",
+                        "label": "Full Name"
+                    },
+                    {
+                        "name": "Title",
+                        "type": "text",
+                        "label": "Title"
+                    },
+                    {
+                        "name": "Company",
+                        "type": "text",
+                        "label": "Company"
+                    },
+                    {
+                        "name": "Street",
+                        "type": "text",
+                        "label": "Street"
+                    },
+                    {
+                        "name": "City",
+                        "type": "text",
+                        "label": "City"
+                    },
+                    {
+                        "name": "State",
+                        "type": "text",
+                        "label": "State/Province"
+                    },
+                    {
+                        "name": "PostalCode",
+                        "type": "text",
+                        "label": "Zip/Postal Code"
+                    },
+                    {
+                        "name": "Country",
+                        "type": "text",
+                        "label": "Country"
+                    },
+                    {
+                        "name": "StateCode",
+                        "type": "text",
+                        "label": "State/Province Code"
+                    },
+                    {
+                        "name": "CountryCode",
+                        "type": "text",
+                        "label": "Country Code"
+                    },
+                    {
+                        "name": "Latitude",
+                        "type": "number",
+                        "label": "Latitude"
+                    },
+                    {
+                        "name": "Longitude",
+                        "type": "number",
+                        "label": "Longitude"
+                    },
+                    {
+                        "name": "GeocodeAccuracy",
+                        "type": "text",
+                        "label": "Geocode Accuracy"
+                    },
+                    {
+                        "name": "Address",
+                        "spec": [
+                            {
+                                "name": "street",
+                                "type": "text",
+                                "label": "Street"
+                            },
+                            {
+                                "name": "country",
+                                "type": "text",
+                                "label": "Country"
+                            },
+                            {
+                                "name": "countryCode",
+                                "type": "text",
+                                "label": "Country code"
+                            },
+                            {
+                                "name": "latitude",
+                                "type": "number",
+                                "label": "Latitude"
+                            },
+                            {
+                                "name": "longitude",
+                                "type": "number",
+                                "label": "Longitude"
+                            },
+                            {
+                                "name": "postalCode",
+                                "type": "text",
+                                "label": "Postal code"
+                            },
+                            {
+                                "name": "state",
+                                "type": "text",
+                                "label": "State"
+                            },
+                            {
+                                "name": "stateCode",
+                                "type": "text",
+                                "label": "State code"
+                            }
+                        ],
+                        "type": "collection",
+                        "label": "Address"
+                    },
+                    {
+                        "name": "Phone",
+                        "type": "text",
+                        "label": "Phone"
+                    },
+                    {
+                        "name": "MobilePhone",
+                        "type": "text",
+                        "label": "Mobile Phone"
+                    },
+                    {
+                        "name": "Fax",
+                        "type": "text",
+                        "label": "Fax"
+                    },
+                    {
+                        "name": "Email",
+                        "type": "email",
+                        "label": "Email"
+                    },
+                    {
+                        "name": "Website",
+                        "type": "url",
+                        "label": "Website"
+                    },
+                    {
+                        "name": "PhotoUrl",
+                        "type": "url",
+                        "label": "Photo URL"
+                    },
+                    {
+                        "name": "Description",
+                        "type": "text",
+                        "label": "Description"
+                    },
+                    {
+                        "name": "LeadSource",
+                        "type": "text",
+                        "label": "Lead Source"
+                    },
+                    {
+                        "name": "Status",
+                        "type": "text",
+                        "label": "Status"
+                    },
+                    {
+                        "name": "Industry",
+                        "type": "text",
+                        "label": "Industry"
+                    },
+                    {
+                        "name": "Rating",
+                        "type": "text",
+                        "label": "Rating"
+                    },
+                    {
+                        "name": "AnnualRevenue",
+                        "type": "number",
+                        "label": "Annual Revenue"
+                    },
+                    {
+                        "name": "NumberOfEmployees",
+                        "type": "number",
+                        "label": "Employees"
+                    },
+                    {
+                        "name": "OwnerId",
+                        "type": "text",
+                        "label": "Owner ID"
+                    },
+                    {
+                        "name": "IsConverted",
+                        "type": "boolean",
+                        "label": "Converted"
+                    },
+                    {
+                        "name": "ConvertedDate",
+                        "type": "date",
+                        "label": "Converted Date"
+                    },
+                    {
+                        "name": "ConvertedAccountId",
+                        "type": "text",
+                        "label": "Converted Account ID"
+                    },
+                    {
+                        "name": "ConvertedContactId",
+                        "type": "text",
+                        "label": "Converted Contact ID"
+                    },
+                    {
+                        "name": "ConvertedOpportunityId",
+                        "type": "text",
+                        "label": "Converted Opportunity ID"
+                    },
+                    {
+                        "name": "IsUnreadByOwner",
+                        "type": "boolean",
+                        "label": "Unread By Owner"
+                    },
+                    {
+                        "name": "CreatedDate",
+                        "type": "date",
+                        "label": "Created Date"
+                    },
+                    {
+                        "name": "CreatedById",
+                        "type": "text",
+                        "label": "Created By ID"
+                    },
+                    {
+                        "name": "LastModifiedDate",
+                        "type": "date",
+                        "label": "Last Modified Date"
+                    },
+                    {
+                        "name": "LastModifiedById",
+                        "type": "text",
+                        "label": "Last Modified By ID"
+                    },
+                    {
+                        "name": "SystemModstamp",
+                        "type": "date",
+                        "label": "System Modstamp"
+                    },
+                    {
+                        "name": "LastActivityDate",
+                        "type": "date",
+                        "label": "Last Activity"
+                    },
+                    {
+                        "name": "LastViewedDate",
+                        "type": "date",
+                        "label": "Last Viewed Date"
+                    },
+                    {
+                        "name": "LastReferencedDate",
+                        "type": "date",
+                        "label": "Last Referenced Date"
+                    },
+                    {
+                        "name": "Jigsaw",
+                        "type": "text",
+                        "label": "Data.com Key"
+                    },
+                    {
+                        "name": "JigsawContactId",
+                        "type": "text",
+                        "label": "Jigsaw Contact ID"
+                    },
+                    {
+                        "name": "CleanStatus",
+                        "type": "text",
+                        "label": "Clean Status"
+                    },
+                    {
+                        "name": "CompanyDunsNumber",
+                        "type": "text",
+                        "label": "Company D-U-N-S Number"
+                    },
+                    {
+                        "name": "DandbCompanyId",
+                        "type": "text",
+                        "label": "D&B Company ID"
+                    },
+                    {
+                        "name": "EmailBouncedReason",
+                        "type": "text",
+                        "label": "Email Bounced Reason"
+                    },
+                    {
+                        "name": "EmailBouncedDate",
+                        "type": "date",
+                        "label": "Email Bounced Date"
+                    },
+                    {
+                        "name": "IndividualId",
+                        "type": "text",
+                        "label": "Individual ID"
+                    },
+                    {
+                        "name": "IsPriorityRecord",
+                        "type": "boolean",
+                        "label": "Important"
+                    },
+                    {
+                        "name": "SICCode__c",
+                        "type": "text",
+                        "label": "SIC Code"
+                    },
+                    {
+                        "name": "ProductInterest__c",
+                        "type": "text",
+                        "label": "Product Interest"
+                    },
+                    {
+                        "name": "Primary__c",
+                        "type": "text",
+                        "label": "Primary"
+                    },
+                    {
+                        "name": "CurrentGenerators__c",
+                        "type": "text",
+                        "label": "Current Generator(s)"
+                    },
+                    {
+                        "name": "NumberofLocations__c",
+                        "type": "number",
+                        "label": "Number of Locations"
+                    },
+                    {
+                        "name": "AI_Lead_Score__c",
+                        "type": "number",
+                        "label": "AI Lead Score"
+                    },
+                    {
+                        "name": "AI_Outreach_Opener__c",
+                        "type": "text",
+                        "label": "AI Outreach Opener"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 10,
+            "module": "builtin:BasicRouter",
+            "version": 1,
+            "mapper": null,
+            "metadata": {
+                "designer": {
+                    "x": 920,
+                    "y": 450
+                }
+            },
+            "routes": [
+                {
+                    "flow": [
+                        {
+                            "id": 3,
+                            "module": "salesforce:createAResponsibleRecordV4",
+                            "version": 4,
+                            "parameters": {
+                                "__IMTCONN__": 12994292
+                            },
+                            "filter": {
+                                "name": "New Lead ",
+                                "conditions": [
+                                    [
+                                        {
+                                            "a": "{{13.Id}}",
+                                            "o": "notexist"
+                                        }
+                                    ]
+                                ]
+                            },
+                            "mapper": {
+                                "fields": {
+                                    "email": "{{23.clean_email}}",
+                                    "company": "{{23.clean_company}}",
+                                    "lastName": "{{23.clean_last_name}}",
+                                    "firstName": "{{23.clean_first_name}}",
+                                    "custom_fields": {}
+                                },
+                                "sObject": "Lead"
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 1220,
+                                    "y": 150,
+                                    "name": "Create Salesforce Lead"
+                                },
+                                "setupValidation": {
+                                    "result": {
+                                        "valid": true,
+                                        "fields": []
+                                    },
+                                    "version": 1,
+                                    "configuration": "2286bd5e5c388e5e"
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "fields": {
+                                            "nested": {
+                                                "rating": {
+                                                    "mode": "edit"
+                                                },
+                                                "status": {
+                                                    "mode": "edit"
+                                                },
+                                                "industry": {
+                                                    "mode": "edit"
+                                                },
+                                                "stateCode": {
+                                                    "mode": "edit"
+                                                },
+                                                "autoAssign": {
+                                                    "mode": "chose"
+                                                },
+                                                "leadSource": {
+                                                    "mode": "edit"
+                                                },
+                                                "salutation": {
+                                                    "mode": "edit"
+                                                },
+                                                "cleanStatus": {
+                                                    "mode": "edit"
+                                                },
+                                                "countryCode": {
+                                                    "mode": "edit"
+                                                },
+                                                "isConverted": {
+                                                    "mode": "chose"
+                                                },
+                                                "individualId": {
+                                                    "mode": "edit"
+                                                },
+                                                "custom_fields": {
+                                                    "nested": {
+                                                        "primary__c": {
+                                                            "mode": "edit"
+                                                        },
+                                                        "productInterest__c": {
+                                                            "mode": "edit"
+                                                        }
+                                                    }
+                                                },
+                                                "dandbCompanyId": {
+                                                    "mode": "edit"
+                                                },
+                                                "geocodeAccuracy": {
+                                                    "mode": "edit"
+                                                },
+                                                "isUnreadByOwner": {
+                                                    "mode": "chose"
+                                                }
+                                            }
+                                        },
+                                        "sObject": {
+                                            "label": "Lead"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "salesforce"
+                                            },
+                                            "label": "Salesforce Developer Editionrevops-lead-router-dev-ed.develop.my.salesforce.com - Abuelgasim adam"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:salesforce,salesforce2",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "sObject",
+                                        "type": "select",
+                                        "label": "Type",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "fields",
+                                        "spec": [
+                                            {
+                                                "name": "lastName",
+                                                "type": "text",
+                                                "label": "Last Name (LastName)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "name": "firstName",
+                                                "type": "text",
+                                                "label": "First Name (FirstName)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "salutation",
+                                                "type": "select",
+                                                "label": "Salutation (Salutation)",
+                                                "metadata": {
+                                                    "type": "picklist"
+                                                }
+                                            },
+                                            {
+                                                "name": "title",
+                                                "type": "text",
+                                                "label": "Title (Title)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "name": "company",
+                                                "type": "text",
+                                                "label": "Company (Company)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "name": "street",
+                                                "type": "text",
+                                                "label": "Street (Street)",
+                                                "metadata": {
+                                                    "type": "textarea"
+                                                }
+                                            },
+                                            {
+                                                "name": "city",
+                                                "type": "text",
+                                                "label": "City (City)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "name": "state",
+                                                "type": "text",
+                                                "label": "State/Province (State)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "name": "postalCode",
+                                                "type": "text",
+                                                "label": "Zip/Postal Code (PostalCode)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "name": "country",
+                                                "type": "text",
+                                                "label": "Country (Country)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "stateCode",
+                                                "type": "select",
+                                                "label": "State/Province Code (StateCode)",
+                                                "metadata": {
+                                                    "type": "picklist"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "countryCode",
+                                                "type": "select",
+                                                "label": "Country Code (CountryCode)",
+                                                "metadata": {
+                                                    "type": "picklist"
+                                                }
+                                            },
+                                            {
+                                                "name": "latitude",
+                                                "type": "number",
+                                                "label": "Latitude (Latitude)",
+                                                "metadata": {
+                                                    "type": "double"
+                                                }
+                                            },
+                                            {
+                                                "name": "longitude",
+                                                "type": "number",
+                                                "label": "Longitude (Longitude)",
+                                                "metadata": {
+                                                    "type": "double"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "geocodeAccuracy",
+                                                "type": "select",
+                                                "label": "Geocode Accuracy (GeocodeAccuracy)",
+                                                "metadata": {
+                                                    "type": "picklist"
+                                                }
+                                            },
+                                            {
+                                                "name": "phone",
+                                                "type": "text",
+                                                "label": "Phone (Phone)",
+                                                "metadata": {
+                                                    "type": "phone"
+                                                }
+                                            },
+                                            {
+                                                "name": "mobilePhone",
+                                                "type": "text",
+                                                "label": "Mobile Phone (MobilePhone)",
+                                                "metadata": {
+                                                    "type": "phone"
+                                                }
+                                            },
+                                            {
+                                                "name": "fax",
+                                                "type": "text",
+                                                "label": "Fax (Fax)",
+                                                "metadata": {
+                                                    "type": "phone"
+                                                }
+                                            },
+                                            {
+                                                "name": "email",
+                                                "type": "email",
+                                                "label": "Email (Email)",
+                                                "metadata": {
+                                                    "type": "email"
+                                                }
+                                            },
+                                            {
+                                                "name": "website",
+                                                "type": "url",
+                                                "label": "Website (Website)",
+                                                "metadata": {
+                                                    "type": "url"
+                                                }
+                                            },
+                                            {
+                                                "name": "description",
+                                                "type": "text",
+                                                "label": "Description (Description)",
+                                                "metadata": {
+                                                    "type": "textarea"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "leadSource",
+                                                "type": "select",
+                                                "label": "Lead Source (LeadSource)",
+                                                "metadata": {
+                                                    "type": "picklist"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "status",
+                                                "type": "select",
+                                                "label": "Status (Status)",
+                                                "metadata": {
+                                                    "type": "picklist"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "industry",
+                                                "type": "select",
+                                                "label": "Industry (Industry)",
+                                                "metadata": {
+                                                    "type": "picklist"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "rating",
+                                                "type": "select",
+                                                "label": "Rating (Rating)",
+                                                "metadata": {
+                                                    "type": "picklist"
+                                                }
+                                            },
+                                            {
+                                                "name": "annualRevenue",
+                                                "type": "number",
+                                                "label": "Annual Revenue (AnnualRevenue)",
+                                                "metadata": {
+                                                    "type": "currency"
+                                                }
+                                            },
+                                            {
+                                                "name": "numberOfEmployees",
+                                                "type": "number",
+                                                "label": "Employees (NumberOfEmployees)",
+                                                "metadata": {
+                                                    "type": "int"
+                                                }
+                                            },
+                                            {
+                                                "name": "ownerId",
+                                                "type": "text",
+                                                "label": "Owner ID (OwnerId)",
+                                                "metadata": {
+                                                    "type": "reference"
+                                                }
+                                            },
+                                            {
+                                                "name": "isConverted",
+                                                "type": "boolean",
+                                                "label": "Converted (IsConverted)",
+                                                "metadata": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            {
+                                                "name": "isUnreadByOwner",
+                                                "type": "boolean",
+                                                "label": "Unread By Owner (IsUnreadByOwner)",
+                                                "metadata": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            {
+                                                "name": "jigsaw",
+                                                "type": "text",
+                                                "label": "Data.com Key (Jigsaw)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "cleanStatus",
+                                                "type": "select",
+                                                "label": "Clean Status (CleanStatus)",
+                                                "metadata": {
+                                                    "type": "picklist"
+                                                }
+                                            },
+                                            {
+                                                "name": "companyDunsNumber",
+                                                "type": "text",
+                                                "label": "Company D-U-N-S Number (CompanyDunsNumber)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "dandbCompanyId",
+                                                "type": "select",
+                                                "label": "D&B Company ID (DandbCompanyId)",
+                                                "metadata": {
+                                                    "type": "reference"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "individualId",
+                                                "type": "select",
+                                                "label": "Individual ID (IndividualId)",
+                                                "metadata": {
+                                                    "type": "reference"
+                                                }
+                                            },
+                                            {
+                                                "name": "custom_fields",
+                                                "spec": [
+                                                    {
+                                                        "name": "sICCode__c",
+                                                        "type": "text",
+                                                        "label": "SIC Code (SICCode__c)",
+                                                        "metadata": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    {
+                                                        "mode": "edit",
+                                                        "name": "productInterest__c",
+                                                        "type": "select",
+                                                        "label": "Product Interest (ProductInterest__c)",
+                                                        "metadata": {
+                                                            "type": "picklist"
+                                                        }
+                                                    },
+                                                    {
+                                                        "mode": "edit",
+                                                        "name": "primary__c",
+                                                        "type": "select",
+                                                        "label": "Primary (Primary__c)",
+                                                        "metadata": {
+                                                            "type": "picklist"
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "currentGenerators__c",
+                                                        "type": "text",
+                                                        "label": "Current Generator(s) (CurrentGenerators__c)",
+                                                        "metadata": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "numberofLocations__c",
+                                                        "type": "number",
+                                                        "label": "Number of Locations (NumberofLocations__c)",
+                                                        "metadata": {
+                                                            "type": "double"
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "aI_Lead_Score__c",
+                                                        "type": "number",
+                                                        "label": "AI Lead Score (AI_Lead_Score__c)",
+                                                        "metadata": {
+                                                            "type": "double"
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "aI_Outreach_Opener__c",
+                                                        "type": "text",
+                                                        "label": "AI Outreach Opener (AI_Outreach_Opener__c)",
+                                                        "metadata": {
+                                                            "type": "textarea"
+                                                        }
+                                                    }
+                                                ],
+                                                "type": "collection",
+                                                "label": "Custom Fields"
+                                            },
+                                            {
+                                                "name": "autoAssign",
+                                                "type": "boolean",
+                                                "label": "Salesforce Auto Assign"
+                                            }
+                                        ],
+                                        "type": "collection",
+                                        "label": "Fields"
+                                    }
+                                ]
+                            },
+                            "onerror": [
+                                {
+                                    "id": 24,
+                                    "module": "google-sheets:addRow",
+                                    "version": 2,
+                                    "parameters": {
+                                        "__IMTCONN__": 9981664
+                                    },
+                                    "filter": null,
+                                    "mapper": {
+                                        "from": "drive",
+                                        "mode": "select",
+                                        "values": {
+                                            "0": "{{now}}",
+                                            "1": "{{23.clean_email}}",
+                                            "2": "{{23.clean_company}}",
+                                            "3": "Salesforce API Sync Failed"
+                                        },
+                                        "sheetId": "Error_Quarantine_Log",
+                                        "spreadsheetId": "/1VFw23UYvx5ya6r9O04v4rGPMCtz5C4d1/1Yn-TNBgjusIuUpRhXY1FkR0ZI-pxL4mNhaWwlpHfKEc",
+                                        "includesHeaders": true,
+                                        "insertDataOption": "INSERT_ROWS",
+                                        "useColumnHeaders": false,
+                                        "valueInputOption": "USER_ENTERED",
+                                        "insertUnformatted": false
+                                    },
+                                    "metadata": {
+                                        "designer": {
+                                            "x": 1520,
+                                            "y": 300,
+                                            "name": "Quarantine Failed Lead"
+                                        },
+                                        "setupValidation": {
+                                            "result": {
+                                                "valid": true,
+                                                "fields": []
+                                            },
+                                            "version": 1,
+                                            "configuration": "331439bc5d967405"
+                                        },
+                                        "restore": {
+                                            "expect": {
+                                                "from": {
+                                                    "label": "My Drive"
+                                                },
+                                                "mode": {
+                                                    "label": "Search by path"
+                                                },
+                                                "sheetId": {
+                                                    "label": "Error_Quarantine_Log"
+                                                },
+                                                "spreadsheetId": {
+                                                    "path": [
+                                                        "02 - Enterprise 3NF Order & Inventory Ledger (Airtable + Make + Node.js)",
+                                                        "Salesforce Lead Ops Audit"
+                                                    ]
+                                                },
+                                                "includesHeaders": {
+                                                    "label": "Yes"
+                                                },
+                                                "insertDataOption": {
+                                                    "mode": "chose",
+                                                    "label": "Insert rows"
+                                                },
+                                                "useColumnHeaders": {
+                                                    "label": "No"
+                                                },
+                                                "valueInputOption": {
+                                                    "mode": "chose",
+                                                    "label": "User entered"
+                                                },
+                                                "insertUnformatted": {
+                                                    "mode": "chose"
+                                                }
+                                            },
+                                            "parameters": {
+                                                "__IMTCONN__": {
+                                                    "data": {
+                                                        "scoped": "true",
+                                                        "connection": "google"
+                                                    },
+                                                    "label": "My Google connectionabuelgasim34@gmail.com"
+                                                }
+                                            }
+                                        },
+                                        "parameters": [
+                                            {
+                                                "name": "__IMTCONN__",
+                                                "type": "account:google",
+                                                "label": "Connection",
+                                                "required": true
+                                            }
+                                        ],
+                                        "expect": [
+                                            {
+                                                "name": "mode",
+                                                "type": "select",
+                                                "label": "Search Method",
+                                                "required": true,
+                                                "validate": {
+                                                    "enum": [
+                                                        "select",
+                                                        "fromAll",
+                                                        "map"
+                                                    ]
+                                                }
+                                            },
+                                            {
+                                                "name": "insertUnformatted",
+                                                "type": "boolean",
+                                                "label": "Unformatted",
+                                                "required": true
+                                            },
+                                            {
+                                                "name": "valueInputOption",
+                                                "type": "select",
+                                                "label": "Value input option",
+                                                "required": true,
+                                                "validate": {
+                                                    "enum": [
+                                                        "USER_ENTERED",
+                                                        "RAW"
+                                                    ]
+                                                }
+                                            },
+                                            {
+                                                "name": "insertDataOption",
+                                                "type": "select",
+                                                "label": "Insert data option",
+                                                "validate": {
+                                                    "enum": [
+                                                        "INSERT_ROWS",
+                                                        "OVERWRITE"
+                                                    ]
+                                                }
+                                            },
+                                            {
+                                                "name": "from",
+                                                "type": "select",
+                                                "label": "Drive",
+                                                "required": true,
+                                                "validate": {
+                                                    "enum": [
+                                                        "drive",
+                                                        "share",
+                                                        "team"
+                                                    ]
+                                                }
+                                            },
+                                            {
+                                                "name": "spreadsheetId",
+                                                "type": "file",
+                                                "label": "Spreadsheet Name",
+                                                "required": true
+                                            },
+                                            {
+                                                "name": "sheetId",
+                                                "type": "select",
+                                                "label": "Sheet Name",
+                                                "required": true
+                                            },
+                                            {
+                                                "name": "includesHeaders",
+                                                "type": "select",
+                                                "label": "Table contains headers",
+                                                "required": true,
+                                                "validate": {
+                                                    "enum": [
+                                                        true,
+                                                        false
+                                                    ]
+                                                }
+                                            },
+                                            {
+                                                "name": "useColumnHeaders",
+                                                "type": "select",
+                                                "label": "Use column headers as IDs of the columns",
+                                                "required": true,
+                                                "validate": {
+                                                    "enum": [
+                                                        true,
+                                                        false
+                                                    ]
+                                                }
+                                            },
+                                            {
+                                                "name": "values",
+                                                "spec": [
+                                                    {
+                                                        "name": "0",
+                                                        "type": "text",
+                                                        "label": "Timestamp (A)"
+                                                    },
+                                                    {
+                                                        "name": "1",
+                                                        "type": "text",
+                                                        "label": "Email (B)"
+                                                    },
+                                                    {
+                                                        "name": "2",
+                                                        "type": "text",
+                                                        "label": "Company (C)"
+                                                    },
+                                                    {
+                                                        "name": "3",
+                                                        "type": "text",
+                                                        "label": "Error_Details (D)"
+                                                    },
+                                                    {
+                                                        "name": "4",
+                                                        "type": "text",
+                                                        "label": "(E)"
+                                                    },
+                                                    {
+                                                        "name": "5",
+                                                        "type": "text",
+                                                        "label": "(F)"
+                                                    },
+                                                    {
+                                                        "name": "6",
+                                                        "type": "text",
+                                                        "label": "(G)"
+                                                    },
+                                                    {
+                                                        "name": "7",
+                                                        "type": "text",
+                                                        "label": "(H)"
+                                                    },
+                                                    {
+                                                        "name": "8",
+                                                        "type": "text",
+                                                        "label": "(I)"
+                                                    },
+                                                    {
+                                                        "name": "9",
+                                                        "type": "text",
+                                                        "label": "(J)"
+                                                    },
+                                                    {
+                                                        "name": "10",
+                                                        "type": "text",
+                                                        "label": "(K)"
+                                                    },
+                                                    {
+                                                        "name": "11",
+                                                        "type": "text",
+                                                        "label": "(L)"
+                                                    },
+                                                    {
+                                                        "name": "12",
+                                                        "type": "text",
+                                                        "label": "(M)"
+                                                    },
+                                                    {
+                                                        "name": "13",
+                                                        "type": "text",
+                                                        "label": "(N)"
+                                                    },
+                                                    {
+                                                        "name": "14",
+                                                        "type": "text",
+                                                        "label": "(O)"
+                                                    },
+                                                    {
+                                                        "name": "15",
+                                                        "type": "text",
+                                                        "label": "(P)"
+                                                    },
+                                                    {
+                                                        "name": "16",
+                                                        "type": "text",
+                                                        "label": "(Q)"
+                                                    },
+                                                    {
+                                                        "name": "17",
+                                                        "type": "text",
+                                                        "label": "(R)"
+                                                    },
+                                                    {
+                                                        "name": "18",
+                                                        "type": "text",
+                                                        "label": "(S)"
+                                                    },
+                                                    {
+                                                        "name": "19",
+                                                        "type": "text",
+                                                        "label": "(T)"
+                                                    },
+                                                    {
+                                                        "name": "20",
+                                                        "type": "text",
+                                                        "label": "(U)"
+                                                    },
+                                                    {
+                                                        "name": "21",
+                                                        "type": "text",
+                                                        "label": "(V)"
+                                                    },
+                                                    {
+                                                        "name": "22",
+                                                        "type": "text",
+                                                        "label": "(W)"
+                                                    },
+                                                    {
+                                                        "name": "23",
+                                                        "type": "text",
+                                                        "label": "(X)"
+                                                    },
+                                                    {
+                                                        "name": "24",
+                                                        "type": "text",
+                                                        "label": "(Y)"
+                                                    },
+                                                    {
+                                                        "name": "25",
+                                                        "type": "text",
+                                                        "label": "(Z)"
+                                                    }
+                                                ],
+                                                "type": "collection",
+                                                "label": "Values in columns",
+                                                "metadata": [
+                                                    [
+                                                        [
+                                                            "Timestamp",
+                                                            "Email",
+                                                            "Company",
+                                                            "Error_Details"
+                                                        ]
+                                                    ]
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "onerror": [
+                                        {
+                                            "id": 30,
+                                            "module": "builtin:Ignore",
+                                            "version": 1,
+                                            "parameters": {},
+                                            "mapper": {},
+                                            "metadata": {
+                                                "designer": {
+                                                    "x": 1820,
+                                                    "y": 300,
+                                                    "name": "Halt & Quarantine"
+                                                },
+                                                "restore": {}
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "id": 15,
+                            "module": "google-sheets:addRow",
+                            "version": 2,
+                            "parameters": {
+                                "__IMTCONN__": 9981664
+                            },
+                            "mapper": {
+                                "from": "drive",
+                                "mode": "select",
+                                "values": {
+                                    "0": "{{now}}",
+                                    "1": "{{3.id}}",
+                                    "2": "Created ",
+                                    "3": "{{23.clean_first_name}}",
+                                    "4": "{{23.clean_last_name}}",
+                                    "5": "{{23.clean_email}}",
+                                    "6": "{{23.clean_company}}"
+                                },
+                                "sheetId": "Master_Lead_Log",
+                                "spreadsheetId": "/1VFw23UYvx5ya6r9O04v4rGPMCtz5C4d1/1Yn-TNBgjusIuUpRhXY1FkR0ZI-pxL4mNhaWwlpHfKEc",
+                                "includesHeaders": true,
+                                "insertDataOption": "INSERT_ROWS",
+                                "useColumnHeaders": false,
+                                "valueInputOption": "USER_ENTERED",
+                                "insertUnformatted": false
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 1520,
+                                    "y": 0,
+                                    "name": "Log Master Audit Row"
+                                },
+                                "setupValidation": {
+                                    "result": {
+                                        "valid": true,
+                                        "fields": []
+                                    },
+                                    "version": 1,
+                                    "configuration": "88e49171789a65c3"
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "from": {
+                                            "label": "My Drive"
+                                        },
+                                        "mode": {
+                                            "label": "Search by path"
+                                        },
+                                        "sheetId": {
+                                            "label": "Master_Lead_Log"
+                                        },
+                                        "spreadsheetId": {
+                                            "path": [
+                                                "02 - Enterprise 3NF Order & Inventory Ledger (Airtable + Make + Node.js)",
+                                                "Salesforce Lead Ops Audit"
+                                            ]
+                                        },
+                                        "includesHeaders": {
+                                            "label": "Yes"
+                                        },
+                                        "insertDataOption": {
+                                            "mode": "chose",
+                                            "label": "Insert rows"
+                                        },
+                                        "useColumnHeaders": {
+                                            "label": "No"
+                                        },
+                                        "valueInputOption": {
+                                            "mode": "chose",
+                                            "label": "User entered"
+                                        },
+                                        "insertUnformatted": {
+                                            "mode": "chose"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "google"
+                                            },
+                                            "label": "My Google connectionabuelgasim34@gmail.com"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:google",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "mode",
+                                        "type": "select",
+                                        "label": "Search Method",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "select",
+                                                "fromAll",
+                                                "map"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "insertUnformatted",
+                                        "type": "boolean",
+                                        "label": "Unformatted",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "valueInputOption",
+                                        "type": "select",
+                                        "label": "Value input option",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "USER_ENTERED",
+                                                "RAW"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "insertDataOption",
+                                        "type": "select",
+                                        "label": "Insert data option",
+                                        "validate": {
+                                            "enum": [
+                                                "INSERT_ROWS",
+                                                "OVERWRITE"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "from",
+                                        "type": "select",
+                                        "label": "Drive",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "drive",
+                                                "share",
+                                                "team"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "spreadsheetId",
+                                        "type": "file",
+                                        "label": "Spreadsheet Name",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "sheetId",
+                                        "type": "select",
+                                        "label": "Sheet Name",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "includesHeaders",
+                                        "type": "select",
+                                        "label": "Table contains headers",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                true,
+                                                false
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "useColumnHeaders",
+                                        "type": "select",
+                                        "label": "Use column headers as IDs of the columns",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                true,
+                                                false
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "values",
+                                        "spec": [
+                                            {
+                                                "name": "0",
+                                                "type": "text",
+                                                "label": "Timestamp (A)"
+                                            },
+                                            {
+                                                "name": "1",
+                                                "type": "text",
+                                                "label": "Salesforce_Lead_ID (B)"
+                                            },
+                                            {
+                                                "name": "2",
+                                                "type": "text",
+                                                "label": "Action (C)"
+                                            },
+                                            {
+                                                "name": "3",
+                                                "type": "text",
+                                                "label": "First_Name (D)"
+                                            },
+                                            {
+                                                "name": "4",
+                                                "type": "text",
+                                                "label": "Last_Name (E)"
+                                            },
+                                            {
+                                                "name": "5",
+                                                "type": "text",
+                                                "label": "Email (F)"
+                                            },
+                                            {
+                                                "name": "6",
+                                                "type": "text",
+                                                "label": "Company (G)"
+                                            },
+                                            {
+                                                "name": "7",
+                                                "type": "text",
+                                                "label": "(H)"
+                                            },
+                                            {
+                                                "name": "8",
+                                                "type": "text",
+                                                "label": "(I)"
+                                            },
+                                            {
+                                                "name": "9",
+                                                "type": "text",
+                                                "label": "(J)"
+                                            },
+                                            {
+                                                "name": "10",
+                                                "type": "text",
+                                                "label": "(K)"
+                                            },
+                                            {
+                                                "name": "11",
+                                                "type": "text",
+                                                "label": "(L)"
+                                            },
+                                            {
+                                                "name": "12",
+                                                "type": "text",
+                                                "label": "(M)"
+                                            },
+                                            {
+                                                "name": "13",
+                                                "type": "text",
+                                                "label": "(N)"
+                                            },
+                                            {
+                                                "name": "14",
+                                                "type": "text",
+                                                "label": "(O)"
+                                            },
+                                            {
+                                                "name": "15",
+                                                "type": "text",
+                                                "label": "(P)"
+                                            },
+                                            {
+                                                "name": "16",
+                                                "type": "text",
+                                                "label": "(Q)"
+                                            },
+                                            {
+                                                "name": "17",
+                                                "type": "text",
+                                                "label": "(R)"
+                                            },
+                                            {
+                                                "name": "18",
+                                                "type": "text",
+                                                "label": "(S)"
+                                            },
+                                            {
+                                                "name": "19",
+                                                "type": "text",
+                                                "label": "(T)"
+                                            },
+                                            {
+                                                "name": "20",
+                                                "type": "text",
+                                                "label": "(U)"
+                                            },
+                                            {
+                                                "name": "21",
+                                                "type": "text",
+                                                "label": "(V)"
+                                            },
+                                            {
+                                                "name": "22",
+                                                "type": "text",
+                                                "label": "(W)"
+                                            },
+                                            {
+                                                "name": "23",
+                                                "type": "text",
+                                                "label": "(X)"
+                                            },
+                                            {
+                                                "name": "24",
+                                                "type": "text",
+                                                "label": "(Y)"
+                                            },
+                                            {
+                                                "name": "25",
+                                                "type": "text",
+                                                "label": "(Z)"
+                                            }
+                                        ],
+                                        "type": "collection",
+                                        "label": "Values in columns",
+                                        "metadata": [
+                                            [
+                                                [
+                                                    "Timestamp",
+                                                    "Salesforce_Lead_ID",
+                                                    "Action",
+                                                    "First_Name",
+                                                    "Last_Name",
+                                                    "Email",
+                                                    "Company"
+                                                ]
+                                            ]
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": 16,
+                            "module": "slack:CreateMessage",
+                            "version": 4,
+                            "parameters": {
+                                "__IMTCONN__": 12996163
+                            },
+                            "mapper": {
+                                "text": "🚨 New Lead Captured! Name: {{23.clean_first_name}}{{space}}{{23.clean_last_name}}{{space}}| Company: {{23.clean_company}} | Status: Successfully created in Salesforce & logged to Google Sheets.",
+                                "parse": false,
+                                "mrkdwn": true,
+                                "channel": "C0CRH4HUUGL",
+                                "channelType": "public",
+                                "channelWType": "list"
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 1820,
+                                    "y": 0,
+                                    "name": "Alert #sales-inbound"
+                                },
+                                "setupValidation": {
+                                    "result": {
+                                        "valid": true,
+                                        "fields": []
+                                    },
+                                    "version": 1,
+                                    "configuration": "3c7134651f6673a2"
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "parse": {
+                                            "mode": "chose"
+                                        },
+                                        "mrkdwn": {
+                                            "mode": "chose"
+                                        },
+                                        "channel": {
+                                            "mode": "chose",
+                                            "label": "first-project"
+                                        },
+                                        "link_names": {
+                                            "mode": "chose"
+                                        },
+                                        "channelType": {
+                                            "label": "Public channel"
+                                        },
+                                        "channelWType": {
+                                            "label": "Select from the list"
+                                        },
+                                        "unfurl_links": {
+                                            "mode": "chose"
+                                        },
+                                        "unfurl_media": {
+                                            "mode": "chose"
+                                        },
+                                        "reply_broadcast": {
+                                            "mode": "chose"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "slack2"
+                                            },
+                                            "label": "Abuelgasim's Slack (user) connectionmicrotecno-44078.slack.com - abuelgasim34"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:slack2,slack3",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "channelWType",
+                                        "type": "select",
+                                        "label": "Enter a channel ID or name",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "manualy",
+                                                "list"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "text",
+                                        "type": "text",
+                                        "label": "Text"
+                                    },
+                                    {
+                                        "name": "blocks",
+                                        "type": "text",
+                                        "label": "Blocks"
+                                    },
+                                    {
+                                        "name": "thread_ts",
+                                        "type": "text",
+                                        "label": "Thread message ID (time stamp)"
+                                    },
+                                    {
+                                        "name": "reply_broadcast",
+                                        "type": "boolean",
+                                        "label": "Reply broadcast"
+                                    },
+                                    {
+                                        "name": "link_names",
+                                        "type": "boolean",
+                                        "label": "Link names"
+                                    },
+                                    {
+                                        "name": "parse",
+                                        "type": "boolean",
+                                        "label": "Parse message text"
+                                    },
+                                    {
+                                        "name": "mrkdwn",
+                                        "type": "boolean",
+                                        "label": "Use markdown"
+                                    },
+                                    {
+                                        "name": "unfurl_links",
+                                        "type": "boolean",
+                                        "label": "Unfurl primarily text-based content"
+                                    },
+                                    {
+                                        "name": "unfurl_media",
+                                        "type": "boolean",
+                                        "label": "Unfurl media content"
+                                    },
+                                    {
+                                        "name": "icon_emoji",
+                                        "type": "text",
+                                        "label": "Icon emoji"
+                                    },
+                                    {
+                                        "name": "icon_url",
+                                        "type": "url",
+                                        "label": "Icon url"
+                                    },
+                                    {
+                                        "name": "username",
+                                        "type": "text",
+                                        "label": "User name"
+                                    },
+                                    {
+                                        "name": "channelType",
+                                        "type": "select",
+                                        "label": "Channel type",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "public",
+                                                "private",
+                                                "im",
+                                                "mpim"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "channel",
+                                        "type": "select",
+                                        "label": "Public channel",
+                                        "required": true
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "flow": [
+                        {
+                            "id": 14,
+                            "module": "salesforce:updateARecordV4",
+                            "version": 4,
+                            "parameters": {
+                                "__IMTCONN__": 12994292
+                            },
+                            "filter": {
+                                "name": "Duplicate Found ",
+                                "conditions": [
+                                    [
+                                        {
+                                            "a": "{{13.Id}}",
+                                            "o": "exist"
+                                        }
+                                    ]
+                                ]
+                            },
+                            "mapper": {
+                                "fields": {
+                                    "email": "{{23.clean_email}}",
+                                    "company": "{{23.clean_company}}",
+                                    "lastName": "{{23.clean_last_name}}",
+                                    "firstName": "{{23.clean_first_name}}",
+                                    "custom_fields": {}
+                                },
+                                "record": "{{13.Id}}",
+                                "sObject": "Lead"
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 1220,
+                                    "y": 750,
+                                    "name": "Update Existing Lead"
+                                },
+                                "setupValidation": {
+                                    "result": {
+                                        "valid": true,
+                                        "fields": []
+                                    },
+                                    "version": 1,
+                                    "configuration": "84db75293d9aa110"
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "fields": {
+                                            "nested": {
+                                                "rating": {
+                                                    "mode": "edit"
+                                                },
+                                                "status": {
+                                                    "mode": "edit"
+                                                },
+                                                "industry": {
+                                                    "mode": "edit"
+                                                },
+                                                "stateCode": {
+                                                    "mode": "edit"
+                                                },
+                                                "autoAssign": {
+                                                    "mode": "chose"
+                                                },
+                                                "leadSource": {
+                                                    "mode": "edit"
+                                                },
+                                                "salutation": {
+                                                    "mode": "edit"
+                                                },
+                                                "cleanStatus": {
+                                                    "mode": "edit"
+                                                },
+                                                "countryCode": {
+                                                    "mode": "edit"
+                                                },
+                                                "isConverted": {
+                                                    "mode": "chose"
+                                                },
+                                                "individualId": {
+                                                    "mode": "edit"
+                                                },
+                                                "custom_fields": {
+                                                    "nested": {
+                                                        "primary__c": {
+                                                            "mode": "edit"
+                                                        },
+                                                        "productInterest__c": {
+                                                            "mode": "edit"
+                                                        }
+                                                    }
+                                                },
+                                                "dandbCompanyId": {
+                                                    "mode": "edit"
+                                                },
+                                                "geocodeAccuracy": {
+                                                    "mode": "edit"
+                                                },
+                                                "isUnreadByOwner": {
+                                                    "mode": "chose"
+                                                }
+                                            }
+                                        },
+                                        "sObject": {
+                                            "label": "Lead"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "salesforce"
+                                            },
+                                            "label": "Salesforce Developer Editionrevops-lead-router-dev-ed.develop.my.salesforce.com - Abuelgasim adam"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:salesforce,salesforce2",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "sObject",
+                                        "type": "select",
+                                        "label": "Type",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "record",
+                                        "type": "text",
+                                        "label": "Record ID",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "fields",
+                                        "spec": [
+                                            {
+                                                "name": "lastName",
+                                                "type": "text",
+                                                "label": "Last Name (LastName)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "name": "firstName",
+                                                "type": "text",
+                                                "label": "First Name (FirstName)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "salutation",
+                                                "type": "select",
+                                                "label": "Salutation (Salutation)",
+                                                "metadata": {
+                                                    "type": "picklist"
+                                                }
+                                            },
+                                            {
+                                                "name": "title",
+                                                "type": "text",
+                                                "label": "Title (Title)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "name": "company",
+                                                "type": "text",
+                                                "label": "Company (Company)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "name": "street",
+                                                "type": "text",
+                                                "label": "Street (Street)",
+                                                "metadata": {
+                                                    "type": "textarea"
+                                                }
+                                            },
+                                            {
+                                                "name": "city",
+                                                "type": "text",
+                                                "label": "City (City)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "name": "state",
+                                                "type": "text",
+                                                "label": "State/Province (State)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "name": "postalCode",
+                                                "type": "text",
+                                                "label": "Zip/Postal Code (PostalCode)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "name": "country",
+                                                "type": "text",
+                                                "label": "Country (Country)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "stateCode",
+                                                "type": "select",
+                                                "label": "State/Province Code (StateCode)",
+                                                "metadata": {
+                                                    "type": "picklist"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "countryCode",
+                                                "type": "select",
+                                                "label": "Country Code (CountryCode)",
+                                                "metadata": {
+                                                    "type": "picklist"
+                                                }
+                                            },
+                                            {
+                                                "name": "latitude",
+                                                "type": "number",
+                                                "label": "Latitude (Latitude)",
+                                                "metadata": {
+                                                    "type": "double"
+                                                }
+                                            },
+                                            {
+                                                "name": "longitude",
+                                                "type": "number",
+                                                "label": "Longitude (Longitude)",
+                                                "metadata": {
+                                                    "type": "double"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "geocodeAccuracy",
+                                                "type": "select",
+                                                "label": "Geocode Accuracy (GeocodeAccuracy)",
+                                                "metadata": {
+                                                    "type": "picklist"
+                                                }
+                                            },
+                                            {
+                                                "name": "phone",
+                                                "type": "text",
+                                                "label": "Phone (Phone)",
+                                                "metadata": {
+                                                    "type": "phone"
+                                                }
+                                            },
+                                            {
+                                                "name": "mobilePhone",
+                                                "type": "text",
+                                                "label": "Mobile Phone (MobilePhone)",
+                                                "metadata": {
+                                                    "type": "phone"
+                                                }
+                                            },
+                                            {
+                                                "name": "fax",
+                                                "type": "text",
+                                                "label": "Fax (Fax)",
+                                                "metadata": {
+                                                    "type": "phone"
+                                                }
+                                            },
+                                            {
+                                                "name": "email",
+                                                "type": "email",
+                                                "label": "Email (Email)",
+                                                "metadata": {
+                                                    "type": "email"
+                                                }
+                                            },
+                                            {
+                                                "name": "website",
+                                                "type": "url",
+                                                "label": "Website (Website)",
+                                                "metadata": {
+                                                    "type": "url"
+                                                }
+                                            },
+                                            {
+                                                "name": "description",
+                                                "type": "text",
+                                                "label": "Description (Description)",
+                                                "metadata": {
+                                                    "type": "textarea"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "leadSource",
+                                                "type": "select",
+                                                "label": "Lead Source (LeadSource)",
+                                                "metadata": {
+                                                    "type": "picklist"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "status",
+                                                "type": "select",
+                                                "label": "Status (Status)",
+                                                "metadata": {
+                                                    "type": "picklist"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "industry",
+                                                "type": "select",
+                                                "label": "Industry (Industry)",
+                                                "metadata": {
+                                                    "type": "picklist"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "rating",
+                                                "type": "select",
+                                                "label": "Rating (Rating)",
+                                                "metadata": {
+                                                    "type": "picklist"
+                                                }
+                                            },
+                                            {
+                                                "name": "annualRevenue",
+                                                "type": "number",
+                                                "label": "Annual Revenue (AnnualRevenue)",
+                                                "metadata": {
+                                                    "type": "currency"
+                                                }
+                                            },
+                                            {
+                                                "name": "numberOfEmployees",
+                                                "type": "number",
+                                                "label": "Employees (NumberOfEmployees)",
+                                                "metadata": {
+                                                    "type": "int"
+                                                }
+                                            },
+                                            {
+                                                "name": "ownerId",
+                                                "type": "text",
+                                                "label": "Owner ID (OwnerId)",
+                                                "metadata": {
+                                                    "type": "reference"
+                                                }
+                                            },
+                                            {
+                                                "name": "isConverted",
+                                                "type": "boolean",
+                                                "label": "Converted (IsConverted)",
+                                                "metadata": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            {
+                                                "name": "isUnreadByOwner",
+                                                "type": "boolean",
+                                                "label": "Unread By Owner (IsUnreadByOwner)",
+                                                "metadata": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            {
+                                                "name": "jigsaw",
+                                                "type": "text",
+                                                "label": "Data.com Key (Jigsaw)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "cleanStatus",
+                                                "type": "select",
+                                                "label": "Clean Status (CleanStatus)",
+                                                "metadata": {
+                                                    "type": "picklist"
+                                                }
+                                            },
+                                            {
+                                                "name": "companyDunsNumber",
+                                                "type": "text",
+                                                "label": "Company D-U-N-S Number (CompanyDunsNumber)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "dandbCompanyId",
+                                                "type": "select",
+                                                "label": "D&B Company ID (DandbCompanyId)",
+                                                "metadata": {
+                                                    "type": "reference"
+                                                }
+                                            },
+                                            {
+                                                "name": "emailBouncedReason",
+                                                "type": "text",
+                                                "label": "Email Bounced Reason (EmailBouncedReason)",
+                                                "metadata": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "name": "emailBouncedDate",
+                                                "type": "date",
+                                                "label": "Email Bounced Date (EmailBouncedDate)",
+                                                "metadata": {
+                                                    "type": "datetime"
+                                                }
+                                            },
+                                            {
+                                                "mode": "edit",
+                                                "name": "individualId",
+                                                "type": "select",
+                                                "label": "Individual ID (IndividualId)",
+                                                "metadata": {
+                                                    "type": "reference"
+                                                }
+                                            },
+                                            {
+                                                "name": "custom_fields",
+                                                "spec": [
+                                                    {
+                                                        "name": "sICCode__c",
+                                                        "type": "text",
+                                                        "label": "SIC Code (SICCode__c)",
+                                                        "metadata": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    {
+                                                        "mode": "edit",
+                                                        "name": "productInterest__c",
+                                                        "type": "select",
+                                                        "label": "Product Interest (ProductInterest__c)",
+                                                        "metadata": {
+                                                            "type": "picklist"
+                                                        }
+                                                    },
+                                                    {
+                                                        "mode": "edit",
+                                                        "name": "primary__c",
+                                                        "type": "select",
+                                                        "label": "Primary (Primary__c)",
+                                                        "metadata": {
+                                                            "type": "picklist"
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "currentGenerators__c",
+                                                        "type": "text",
+                                                        "label": "Current Generator(s) (CurrentGenerators__c)",
+                                                        "metadata": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "numberofLocations__c",
+                                                        "type": "number",
+                                                        "label": "Number of Locations (NumberofLocations__c)",
+                                                        "metadata": {
+                                                            "type": "double"
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "aI_Lead_Score__c",
+                                                        "type": "number",
+                                                        "label": "AI Lead Score (AI_Lead_Score__c)",
+                                                        "metadata": {
+                                                            "type": "double"
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "aI_Outreach_Opener__c",
+                                                        "type": "text",
+                                                        "label": "AI Outreach Opener (AI_Outreach_Opener__c)",
+                                                        "metadata": {
+                                                            "type": "textarea"
+                                                        }
+                                                    }
+                                                ],
+                                                "type": "collection",
+                                                "label": "Custom Fields"
+                                            },
+                                            {
+                                                "name": "autoAssign",
+                                                "type": "boolean",
+                                                "label": "Salesforce Auto Assign"
+                                            }
+                                        ],
+                                        "type": "collection",
+                                        "label": "Fields"
+                                    }
+                                ]
+                            },
+                            "onerror": [
+                                {
+                                    "id": 26,
+                                    "module": "google-sheets:addRow",
+                                    "version": 2,
+                                    "parameters": {
+                                        "__IMTCONN__": 9981664
+                                    },
+                                    "mapper": {
+                                        "from": "drive",
+                                        "mode": "select",
+                                        "values": {
+                                            "0": "{{now}}",
+                                            "1": "{{23.clean_email}}",
+                                            "2": "{{23.clean_company}}",
+                                            "3": "Salesforce API Sync Failed"
+                                        },
+                                        "sheetId": "Error_Quarantine_Log",
+                                        "spreadsheetId": "/1VFw23UYvx5ya6r9O04v4rGPMCtz5C4d1/1Yn-TNBgjusIuUpRhXY1FkR0ZI-pxL4mNhaWwlpHfKEc",
+                                        "includesHeaders": true,
+                                        "insertDataOption": "INSERT_ROWS",
+                                        "useColumnHeaders": false,
+                                        "valueInputOption": "USER_ENTERED",
+                                        "insertUnformatted": false
+                                    },
+                                    "metadata": {
+                                        "designer": {
+                                            "x": 1520,
+                                            "y": 900,
+                                            "name": "Quarantine Failed Lead"
+                                        },
+                                        "setupValidation": {
+                                            "result": {
+                                                "valid": true,
+                                                "fields": []
+                                            },
+                                            "version": 1,
+                                            "configuration": "331439bc5d967405"
+                                        },
+                                        "restore": {
+                                            "expect": {
+                                                "from": {
+                                                    "label": "My Drive"
+                                                },
+                                                "mode": {
+                                                    "label": "Search by path"
+                                                },
+                                                "sheetId": {
+                                                    "label": "Error_Quarantine_Log"
+                                                },
+                                                "spreadsheetId": {
+                                                    "path": [
+                                                        "02 - Enterprise 3NF Order & Inventory Ledger (Airtable + Make + Node.js)",
+                                                        "Salesforce Lead Ops Audit"
+                                                    ]
+                                                },
+                                                "includesHeaders": {
+                                                    "label": "Yes"
+                                                },
+                                                "insertDataOption": {
+                                                    "mode": "chose",
+                                                    "label": "Insert rows"
+                                                },
+                                                "useColumnHeaders": {
+                                                    "label": "No"
+                                                },
+                                                "valueInputOption": {
+                                                    "mode": "chose",
+                                                    "label": "User entered"
+                                                },
+                                                "insertUnformatted": {
+                                                    "mode": "chose"
+                                                }
+                                            },
+                                            "parameters": {
+                                                "__IMTCONN__": {
+                                                    "data": {
+                                                        "scoped": "true",
+                                                        "connection": "google"
+                                                    },
+                                                    "label": "My Google connectionabuelgasim34@gmail.com"
+                                                }
+                                            }
+                                        },
+                                        "parameters": [
+                                            {
+                                                "name": "__IMTCONN__",
+                                                "type": "account:google",
+                                                "label": "Connection",
+                                                "required": true
+                                            }
+                                        ],
+                                        "expect": [
+                                            {
+                                                "name": "mode",
+                                                "type": "select",
+                                                "label": "Search Method",
+                                                "required": true,
+                                                "validate": {
+                                                    "enum": [
+                                                        "select",
+                                                        "fromAll",
+                                                        "map"
+                                                    ]
+                                                }
+                                            },
+                                            {
+                                                "name": "insertUnformatted",
+                                                "type": "boolean",
+                                                "label": "Unformatted",
+                                                "required": true
+                                            },
+                                            {
+                                                "name": "valueInputOption",
+                                                "type": "select",
+                                                "label": "Value input option",
+                                                "required": true,
+                                                "validate": {
+                                                    "enum": [
+                                                        "USER_ENTERED",
+                                                        "RAW"
+                                                    ]
+                                                }
+                                            },
+                                            {
+                                                "name": "insertDataOption",
+                                                "type": "select",
+                                                "label": "Insert data option",
+                                                "validate": {
+                                                    "enum": [
+                                                        "INSERT_ROWS",
+                                                        "OVERWRITE"
+                                                    ]
+                                                }
+                                            },
+                                            {
+                                                "name": "from",
+                                                "type": "select",
+                                                "label": "Drive",
+                                                "required": true,
+                                                "validate": {
+                                                    "enum": [
+                                                        "drive",
+                                                        "share",
+                                                        "team"
+                                                    ]
+                                                }
+                                            },
+                                            {
+                                                "name": "spreadsheetId",
+                                                "type": "file",
+                                                "label": "Spreadsheet Name",
+                                                "required": true
+                                            },
+                                            {
+                                                "name": "sheetId",
+                                                "type": "select",
+                                                "label": "Sheet Name",
+                                                "required": true
+                                            },
+                                            {
+                                                "name": "includesHeaders",
+                                                "type": "select",
+                                                "label": "Table contains headers",
+                                                "required": true,
+                                                "validate": {
+                                                    "enum": [
+                                                        true,
+                                                        false
+                                                    ]
+                                                }
+                                            },
+                                            {
+                                                "name": "useColumnHeaders",
+                                                "type": "select",
+                                                "label": "Use column headers as IDs of the columns",
+                                                "required": true,
+                                                "validate": {
+                                                    "enum": [
+                                                        true,
+                                                        false
+                                                    ]
+                                                }
+                                            },
+                                            {
+                                                "name": "values",
+                                                "spec": [
+                                                    {
+                                                        "name": "0",
+                                                        "type": "text",
+                                                        "label": "Timestamp (A)"
+                                                    },
+                                                    {
+                                                        "name": "1",
+                                                        "type": "text",
+                                                        "label": "Email (B)"
+                                                    },
+                                                    {
+                                                        "name": "2",
+                                                        "type": "text",
+                                                        "label": "Company (C)"
+                                                    },
+                                                    {
+                                                        "name": "3",
+                                                        "type": "text",
+                                                        "label": "Error_Details (D)"
+                                                    },
+                                                    {
+                                                        "name": "4",
+                                                        "type": "text",
+                                                        "label": "(E)"
+                                                    },
+                                                    {
+                                                        "name": "5",
+                                                        "type": "text",
+                                                        "label": "(F)"
+                                                    },
+                                                    {
+                                                        "name": "6",
+                                                        "type": "text",
+                                                        "label": "(G)"
+                                                    },
+                                                    {
+                                                        "name": "7",
+                                                        "type": "text",
+                                                        "label": "(H)"
+                                                    },
+                                                    {
+                                                        "name": "8",
+                                                        "type": "text",
+                                                        "label": "(I)"
+                                                    },
+                                                    {
+                                                        "name": "9",
+                                                        "type": "text",
+                                                        "label": "(J)"
+                                                    },
+                                                    {
+                                                        "name": "10",
+                                                        "type": "text",
+                                                        "label": "(K)"
+                                                    },
+                                                    {
+                                                        "name": "11",
+                                                        "type": "text",
+                                                        "label": "(L)"
+                                                    },
+                                                    {
+                                                        "name": "12",
+                                                        "type": "text",
+                                                        "label": "(M)"
+                                                    },
+                                                    {
+                                                        "name": "13",
+                                                        "type": "text",
+                                                        "label": "(N)"
+                                                    },
+                                                    {
+                                                        "name": "14",
+                                                        "type": "text",
+                                                        "label": "(O)"
+                                                    },
+                                                    {
+                                                        "name": "15",
+                                                        "type": "text",
+                                                        "label": "(P)"
+                                                    },
+                                                    {
+                                                        "name": "16",
+                                                        "type": "text",
+                                                        "label": "(Q)"
+                                                    },
+                                                    {
+                                                        "name": "17",
+                                                        "type": "text",
+                                                        "label": "(R)"
+                                                    },
+                                                    {
+                                                        "name": "18",
+                                                        "type": "text",
+                                                        "label": "(S)"
+                                                    },
+                                                    {
+                                                        "name": "19",
+                                                        "type": "text",
+                                                        "label": "(T)"
+                                                    },
+                                                    {
+                                                        "name": "20",
+                                                        "type": "text",
+                                                        "label": "(U)"
+                                                    },
+                                                    {
+                                                        "name": "21",
+                                                        "type": "text",
+                                                        "label": "(V)"
+                                                    },
+                                                    {
+                                                        "name": "22",
+                                                        "type": "text",
+                                                        "label": "(W)"
+                                                    },
+                                                    {
+                                                        "name": "23",
+                                                        "type": "text",
+                                                        "label": "(X)"
+                                                    },
+                                                    {
+                                                        "name": "24",
+                                                        "type": "text",
+                                                        "label": "(Y)"
+                                                    },
+                                                    {
+                                                        "name": "25",
+                                                        "type": "text",
+                                                        "label": "(Z)"
+                                                    }
+                                                ],
+                                                "type": "collection",
+                                                "label": "Values in columns",
+                                                "metadata": [
+                                                    [
+                                                        [
+                                                            "Timestamp",
+                                                            "Email",
+                                                            "Company",
+                                                            "Error_Details"
+                                                        ]
+                                                    ]
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "id": 28,
+                                    "module": "builtin:Ignore",
+                                    "version": 1,
+                                    "parameters": {},
+                                    "mapper": {},
+                                    "metadata": {
+                                        "designer": {
+                                            "x": 1820,
+                                            "y": 900,
+                                            "name": "Halt & Quarantine"
+                                        },
+                                        "restore": {}
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "id": 25,
+                            "module": "google-sheets:addRow",
+                            "version": 2,
+                            "parameters": {
+                                "__IMTCONN__": 9981664
+                            },
+                            "filter": null,
+                            "mapper": {
+                                "from": "drive",
+                                "mode": "select",
+                                "values": {
+                                    "0": "{{now}}",
+                                    "1": "{{13.Id}}",
+                                    "2": "Updated",
+                                    "3": "{{23.clean_first_name}}",
+                                    "4": "{{23.clean_last_name}}",
+                                    "5": "{{23.clean_email}}",
+                                    "6": "{{23.clean_company}}"
+                                },
+                                "sheetId": "Master_Lead_Log",
+                                "spreadsheetId": "/1VFw23UYvx5ya6r9O04v4rGPMCtz5C4d1/1Yn-TNBgjusIuUpRhXY1FkR0ZI-pxL4mNhaWwlpHfKEc",
+                                "includesHeaders": true,
+                                "insertDataOption": "INSERT_ROWS",
+                                "useColumnHeaders": false,
+                                "valueInputOption": "USER_ENTERED",
+                                "insertUnformatted": false
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 1520,
+                                    "y": 600,
+                                    "name": "Log Master Audit Row"
+                                },
+                                "setupValidation": {
+                                    "result": {
+                                        "valid": true,
+                                        "fields": []
+                                    },
+                                    "version": 1,
+                                    "configuration": "867bc0c1a2f54537"
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "from": {
+                                            "label": "My Drive"
+                                        },
+                                        "mode": {
+                                            "label": "Search by path"
+                                        },
+                                        "sheetId": {
+                                            "label": "Master_Lead_Log"
+                                        },
+                                        "spreadsheetId": {
+                                            "path": [
+                                                "02 - Enterprise 3NF Order & Inventory Ledger (Airtable + Make + Node.js)",
+                                                "Salesforce Lead Ops Audit"
+                                            ]
+                                        },
+                                        "includesHeaders": {
+                                            "label": "Yes"
+                                        },
+                                        "insertDataOption": {
+                                            "mode": "chose",
+                                            "label": "Insert rows"
+                                        },
+                                        "useColumnHeaders": {
+                                            "label": "No"
+                                        },
+                                        "valueInputOption": {
+                                            "mode": "chose",
+                                            "label": "User entered"
+                                        },
+                                        "insertUnformatted": {
+                                            "mode": "chose"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "google"
+                                            },
+                                            "label": "My Google connectionabuelgasim34@gmail.com"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:google",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "mode",
+                                        "type": "select",
+                                        "label": "Search Method",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "select",
+                                                "fromAll",
+                                                "map"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "insertUnformatted",
+                                        "type": "boolean",
+                                        "label": "Unformatted",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "valueInputOption",
+                                        "type": "select",
+                                        "label": "Value input option",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "USER_ENTERED",
+                                                "RAW"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "insertDataOption",
+                                        "type": "select",
+                                        "label": "Insert data option",
+                                        "validate": {
+                                            "enum": [
+                                                "INSERT_ROWS",
+                                                "OVERWRITE"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "from",
+                                        "type": "select",
+                                        "label": "Drive",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "drive",
+                                                "share",
+                                                "team"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "spreadsheetId",
+                                        "type": "file",
+                                        "label": "Spreadsheet Name",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "sheetId",
+                                        "type": "select",
+                                        "label": "Sheet Name",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "includesHeaders",
+                                        "type": "select",
+                                        "label": "Table contains headers",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                true,
+                                                false
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "useColumnHeaders",
+                                        "type": "select",
+                                        "label": "Use column headers as IDs of the columns",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                true,
+                                                false
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "values",
+                                        "spec": [
+                                            {
+                                                "name": "0",
+                                                "type": "text",
+                                                "label": "Timestamp (A)"
+                                            },
+                                            {
+                                                "name": "1",
+                                                "type": "text",
+                                                "label": "Salesforce_Lead_ID (B)"
+                                            },
+                                            {
+                                                "name": "2",
+                                                "type": "text",
+                                                "label": "Action (C)"
+                                            },
+                                            {
+                                                "name": "3",
+                                                "type": "text",
+                                                "label": "First_Name (D)"
+                                            },
+                                            {
+                                                "name": "4",
+                                                "type": "text",
+                                                "label": "Last_Name (E)"
+                                            },
+                                            {
+                                                "name": "5",
+                                                "type": "text",
+                                                "label": "Email (F)"
+                                            },
+                                            {
+                                                "name": "6",
+                                                "type": "text",
+                                                "label": "Company (G)"
+                                            },
+                                            {
+                                                "name": "7",
+                                                "type": "text",
+                                                "label": "(H)"
+                                            },
+                                            {
+                                                "name": "8",
+                                                "type": "text",
+                                                "label": "(I)"
+                                            },
+                                            {
+                                                "name": "9",
+                                                "type": "text",
+                                                "label": "(J)"
+                                            },
+                                            {
+                                                "name": "10",
+                                                "type": "text",
+                                                "label": "(K)"
+                                            },
+                                            {
+                                                "name": "11",
+                                                "type": "text",
+                                                "label": "(L)"
+                                            },
+                                            {
+                                                "name": "12",
+                                                "type": "text",
+                                                "label": "(M)"
+                                            },
+                                            {
+                                                "name": "13",
+                                                "type": "text",
+                                                "label": "(N)"
+                                            },
+                                            {
+                                                "name": "14",
+                                                "type": "text",
+                                                "label": "(O)"
+                                            },
+                                            {
+                                                "name": "15",
+                                                "type": "text",
+                                                "label": "(P)"
+                                            },
+                                            {
+                                                "name": "16",
+                                                "type": "text",
+                                                "label": "(Q)"
+                                            },
+                                            {
+                                                "name": "17",
+                                                "type": "text",
+                                                "label": "(R)"
+                                            },
+                                            {
+                                                "name": "18",
+                                                "type": "text",
+                                                "label": "(S)"
+                                            },
+                                            {
+                                                "name": "19",
+                                                "type": "text",
+                                                "label": "(T)"
+                                            },
+                                            {
+                                                "name": "20",
+                                                "type": "text",
+                                                "label": "(U)"
+                                            },
+                                            {
+                                                "name": "21",
+                                                "type": "text",
+                                                "label": "(V)"
+                                            },
+                                            {
+                                                "name": "22",
+                                                "type": "text",
+                                                "label": "(W)"
+                                            },
+                                            {
+                                                "name": "23",
+                                                "type": "text",
+                                                "label": "(X)"
+                                            },
+                                            {
+                                                "name": "24",
+                                                "type": "text",
+                                                "label": "(Y)"
+                                            },
+                                            {
+                                                "name": "25",
+                                                "type": "text",
+                                                "label": "(Z)"
+                                            }
+                                        ],
+                                        "type": "collection",
+                                        "label": "Values in columns",
+                                        "metadata": [
+                                            [
+                                                [
+                                                    "Timestamp",
+                                                    "Salesforce_Lead_ID",
+                                                    "Action",
+                                                    "First_Name",
+                                                    "Last_Name",
+                                                    "Email",
+                                                    "Company"
+                                                ]
+                                            ]
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": 17,
+                            "module": "slack:CreateMessage",
+                            "version": 4,
+                            "parameters": {
+                                "__IMTCONN__": 12996180
+                            },
+                            "mapper": {
+                                "text": "🔄 Duplicate Lead Spotted! Name: {{23.clean_first_name}} {{23.clean_last_name}} | Company: {{23.clean_company}} | Status: Existing record updated in Salesforce to prevent duplicates.\n",
+                                "parse": false,
+                                "mrkdwn": true,
+                                "channel": "C0CRH4HUUGL",
+                                "channelType": "public",
+                                "channelWType": "list"
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 1820,
+                                    "y": 600,
+                                    "name": "Alert #sales-duplicates"
+                                },
+                                "setupValidation": {
+                                    "result": {
+                                        "valid": true,
+                                        "fields": []
+                                    },
+                                    "version": 1,
+                                    "configuration": "6ce13d3af884da4"
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "parse": {
+                                            "mode": "chose"
+                                        },
+                                        "mrkdwn": {
+                                            "mode": "chose"
+                                        },
+                                        "channel": {
+                                            "mode": "chose",
+                                            "label": "first-project"
+                                        },
+                                        "link_names": {
+                                            "mode": "chose"
+                                        },
+                                        "channelType": {
+                                            "label": "Public channel"
+                                        },
+                                        "channelWType": {
+                                            "label": "Select from the list"
+                                        },
+                                        "unfurl_links": {
+                                            "mode": "chose"
+                                        },
+                                        "unfurl_media": {
+                                            "mode": "chose"
+                                        },
+                                        "reply_broadcast": {
+                                            "mode": "chose"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "slack2"
+                                            },
+                                            "label": "Abuelgasim's Slack (user) connectionmicrotecno-44078.slack.com - abuelgasim34"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:slack2,slack3",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "channelWType",
+                                        "type": "select",
+                                        "label": "Enter a channel ID or name",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "manualy",
+                                                "list"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "text",
+                                        "type": "text",
+                                        "label": "Text"
+                                    },
+                                    {
+                                        "name": "blocks",
+                                        "type": "text",
+                                        "label": "Blocks"
+                                    },
+                                    {
+                                        "name": "thread_ts",
+                                        "type": "text",
+                                        "label": "Thread message ID (time stamp)"
+                                    },
+                                    {
+                                        "name": "reply_broadcast",
+                                        "type": "boolean",
+                                        "label": "Reply broadcast"
+                                    },
+                                    {
+                                        "name": "link_names",
+                                        "type": "boolean",
+                                        "label": "Link names"
+                                    },
+                                    {
+                                        "name": "parse",
+                                        "type": "boolean",
+                                        "label": "Parse message text"
+                                    },
+                                    {
+                                        "name": "mrkdwn",
+                                        "type": "boolean",
+                                        "label": "Use markdown"
+                                    },
+                                    {
+                                        "name": "unfurl_links",
+                                        "type": "boolean",
+                                        "label": "Unfurl primarily text-based content"
+                                    },
+                                    {
+                                        "name": "unfurl_media",
+                                        "type": "boolean",
+                                        "label": "Unfurl media content"
+                                    },
+                                    {
+                                        "name": "icon_emoji",
+                                        "type": "text",
+                                        "label": "Icon emoji"
+                                    },
+                                    {
+                                        "name": "icon_url",
+                                        "type": "url",
+                                        "label": "Icon url"
+                                    },
+                                    {
+                                        "name": "username",
+                                        "type": "text",
+                                        "label": "User name"
+                                    },
+                                    {
+                                        "name": "channelType",
+                                        "type": "select",
+                                        "label": "Channel type",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "public",
+                                                "private",
+                                                "im",
+                                                "mpim"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "channel",
+                                        "type": "select",
+                                        "label": "Public channel",
+                                        "required": true
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "metadata": {
+        "instant": true,
+        "version": 1,
+        "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "slots": null,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false,
+            "freshVariables": false
+        },
+        "designer": {
+            "orphans": []
+        },
+        "zone": "us2.make.com",
+        "notes": []
+    }
+}
